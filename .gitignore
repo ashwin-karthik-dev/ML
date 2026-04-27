@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Kiro / Zencoder workspace files
+.zencoder/
+.zenflow/
+AGENTS.md
+
+# Uploaded files (runtime generated)
+static/uploads/
+
+# Generated plots (runtime generated)
+# Uncomment below to exclude confusion matrix from repo
+# confusion_matrix.png
+
+# Logs
+*.log
+
+# Generated plots (runtime generated)
+# confusion_matrix.png is kept — remove the line below to exclude it
+
+# Large model file — uncomment if you want to exclude it
+# brain_tumor_model.pkl
+
+# Archives
+*.zip
+*.tar.gz

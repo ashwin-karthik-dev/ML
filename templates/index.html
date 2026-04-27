@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroScan AI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0d1117;
+    --ink-2: #3a4152;
+    --ink-3: #6b7280;
+    --surface: #ffffff;
+    --surface-2: #f4f5f7;
+    --surface-3: #eaecf0;
+    --accent: #1a56db;
+    --accent-soft: #e8eeff;
+    --accent-border: #bfcfff;
+    --success: #0d7a5f;
+    --success-soft: #e6f7f3;
+    --danger: #c0392b;
+    --danger-soft: #fdecea;
+    --warn: #92620a;
+    --warn-soft: #fef3e2;
+    --teal: #0f7490;
+    --teal-soft: #e0f5fa;
+    --border: rgba(0,0,0,0.08);
+    --border-md: rgba(0,0,0,0.12);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.05);
+    --shadow-lg: 0 16px 40px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.06);
+    --r: 12px;
+    --r-sm: 8px;
+    --font: 'DM Sans', sans-serif;
+    --font-serif: 'DM Serif Display', serif;
+  }
+
+  body {
+    font-family: var(--font);
+    background: #f0f2f5;
+    min-height: 100vh;
+    padding: 0;
+    color: var(--ink);
+  }
+
+  /* — Top bar — */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .logo-icon svg { width: 18px; height: 18px; }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .badge-pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border-md);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--ink-3);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+  .status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ccc;
+    flex-shrink: 0;
+  }
+  .dot.live { background: #22c55e; box-shadow: 0 0 0 2px rgba(34,197,94,0.2); }
+  .dot.error { background: #ef4444; }
+
+  /* — Layout — */
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* — Panel — */
+  .panel {
+    background: var(--surface);
+    border-radius: var(--r);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 4px;
+  }
+  .panel-subtitle {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.2px;
+  }
+  .panel-body {
+    padding: 24px;
+  }
+
+  /* — Upload zone — */
+  .upload-zone {
+    border: 1.5px dashed var(--border-md);
+    border-radius: var(--r-sm);
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s;
+    background: var(--surface-2);
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .upload-icon-ring {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .upload-icon-ring svg { width: 22px; height: 22px; color: var(--accent); }
+  .upload-label { font-size: 13.5px; color: var(--ink-2); font-weight: 500; }
+  .upload-sub { font-size: 12px; color: var(--ink-3); }
+  .upload-link { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .file-chip {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-top: 12px;
+    font-weight: 500;
+  }
+  .file-chip.show { display: flex; }
+  .file-chip svg { width: 14px; height: 14px; color: var(--accent); flex-shrink: 0; }
+  .file-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+
+  #fileInput { display: none; }
+
+  /* — Analyze button — */
+  .btn-analyze {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--r-sm);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: background 0.15s, opacity 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.1px;
+  }
+  .btn-analyze:hover:not(:disabled) { background: #1648c7; transform: translateY(-1px); }
+  .btn-analyze:active:not(:disabled) { transform: scale(0.99); }
+  .btn-analyze:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn-analyze svg { width: 16px; height: 16px; }
+
+  /* — Feature list — */
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .feature-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-border);
+    flex-shrink: 0;
+  }
+
+  /* — Right panel — */
+  .result-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* — Idle state — */
+  .idle-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-sm);
+    padding: 60px 40px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .idle-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .idle-icon svg { width: 28px; height: 28px; color: var(--ink-3); }
+  .idle-title { font-size: 17px; font-weight: 500; color: var(--ink-2); }
+  .idle-sub { font-size: 13px; color: var(--ink-3); max-width: 240px; line-height: 1.6; }
+
+  /* — Loading — */
+  .loading-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-sm);
+    padding: 48px 40px;
+    text-align: center;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .loading-card.show { display: flex; }
+  .progress-ring { width: 56px; height: 56px; }
+  .progress-ring circle { fill: none; stroke-width: 3; }
+  .ring-bg { stroke: var(--surface-3); }
+  .ring-fg {
+    stroke: var(--accent);
+    stroke-dasharray: 138;
+    stroke-dashoffset: 138;
+    stroke-linecap: round;
+    animation: sweep 1.4s ease-in-out infinite;
+  }
+  @keyframes sweep {
+    0% { stroke-dashoffset: 138; }
+    50% { stroke-dashoffset: 18; }
+    100% { stroke-dashoffset: 138; }
+  }
+  .loading-title { font-size: 15px; font-weight: 500; color: var(--ink-2); }
+  .loading-steps { font-size: 12px; color: var(--ink-3); }
+
+  /* — Result card — */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    display: none;
+    animation: slideUp 0.35s cubic-bezier(0.16,1,0.3,1);
+  }
+  .result-card.show { display: block; }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .result-banner {
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .result-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .result-icon svg { width: 22px; height: 22px; }
+  .result-label { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 3px; }
+  .result-value { font-family: var(--font-serif); font-size: 26px; letter-spacing: -0.3px; }
+  .result-body { padding: 0 28px 24px; }
+  .result-divider { height: 1px; background: var(--border); margin: 0 0 20px; }
+  .result-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .meta-item {
+    background: var(--surface-2);
+    border-radius: var(--r-sm);
+    padding: 12px 14px;
+  }
+  .meta-key { font-size: 11px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.3px; margin-bottom: 3px; }
+  .meta-val { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .result-info {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: var(--r-sm);
+    font-size: 12.5px;
+    line-height: 1.6;
+    font-weight: 500;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .result-info svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; }
+
+  /* — Tumor types — */
+  .types-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-sm);
+    padding: 20px 24px;
+  }
+  .types-title { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px; }
+  .types-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .type-chip {
+    border-radius: var(--r-sm);
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .type-chip .chip-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .type-glioma { background: #fff0f0; color: #9b1c1c; }
+  .type-glioma .chip-dot { background: #e53e3e; }
+  .type-meningioma { background: #e0faf4; color: #065f46; }
+  .type-meningioma .chip-dot { background: #10b981; }
+  .type-pituitary { background: #fef3e2; color: #92400e; }
+  .type-pituitary .chip-dot { background: #f59e0b; }
+  .type-notumor { background: #eef2ff; color: #3730a3; }
+  .type-notumor .chip-dot { background: #6366f1; }
+
+  /* — Disclaimer — */
+  .disclaimer {
+    padding: 0 0 4px;
+    font-size: 11px;
+    color: var(--ink-3);
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  /* — Error — */
+  .error-bar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: var(--danger-soft);
+    border: 1px solid rgba(192,57,43,0.2);
+    border-radius: var(--r-sm);
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: var(--danger);
+    font-weight: 500;
+    margin-top: 10px;
+  }
+  .error-bar.show { display: flex; }
+  .error-bar svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 12l2 2 4-4"/>
+        <path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/>
+      </svg>
+    </div>
+    NeuroScan AI
+  </div>
+  <div class="topbar-right">
+    <div class="status-indicator">
+      <div class="dot" id="statusDot"></div>
+      <span id="statusText">Checking model…</span>
+    </div>
+    <div class="badge-pill">GLCM + SVM</div>
+  </div>
+</header>
+
+<!-- Page -->
+<main class="page">
+
+  <!-- Left: Upload panel -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">Input</div>
+      <div class="panel-subtitle">Upload MRI Scan</div>
+    </div>
+    <div class="panel-body">
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-placeholder" id="uploadPlaceholder">
+          <div class="upload-icon-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 16 12 12 8 16"/>
+              <line x1="12" y1="12" x2="12" y2="21"/>
+              <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+            </svg>
+          </div>
+          <div class="upload-label">Drag &amp; drop MRI image<br>or <a class="upload-link" href="#">browse files</a></div>
+          <div class="upload-sub">Supports JPG, PNG, TIFF · Max 20 MB</div>
+        </div>
+        <img id="previewImg" style="display:none; width:100%; max-height:220px; object-fit:cover; border-radius:6px;" src="" alt="Preview">
+      </div>
+      <input type="file" id="fileInput" accept="image/*">
+
+      <div class="file-chip" id="fileChip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="file-name" id="fileName">—</span>
+      </div>
+
+      <div class="error-bar" id="errorBar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="errorMsg"></span>
+      </div>
+
+      <button class="btn-analyze" id="analyzeBtn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Analyze Scan
+      </button>
+
+      <ul class="feature-list">
+        <li class="feature-item"><span class="feature-dot"></span>GLCM texture feature extraction</li>
+        <li class="feature-item"><span class="feature-dot"></span>Support Vector Machine classifier</li>
+        <li class="feature-item"><span class="feature-dot"></span>Region of Interest (ROI) detection</li>
+        <li class="feature-item"><span class="feature-dot"></span>4-class tumor classification</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Right: Results -->
+  <div class="result-panel">
+
+    <!-- Idle -->
+    <div class="idle-card" id="idleCard">
+      <div class="idle-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <path d="M8 21h8m-4-4v4"/>
+          <path d="M9 9l2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="idle-title">No scan uploaded yet</div>
+      <div class="idle-sub">Upload an MRI brain scan on the left to begin analysis.</div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-card" id="loadingCard">
+      <svg class="progress-ring" viewBox="0 0 48 48">
+        <circle class="ring-bg" cx="24" cy="24" r="22"/>
+        <circle class="ring-fg" cx="24" cy="24" r="22"/>
+      </svg>
+      <div class="loading-title">Analyzing scan…</div>
+      <div class="loading-steps" id="loadingStep">Preprocessing image</div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-card" id="resultCard">
+      <div class="result-banner" id="resultBanner">
+        <div class="result-icon" id="resultIcon"></div>
+        <div>
+          <div class="result-label" id="resultLabel">Diagnosis</div>
+          <div class="result-value" id="resultValue">—</div>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="result-divider"></div>
+        <div class="result-meta">
+          <div class="meta-item">
+            <div class="meta-key">Method</div>
+            <div class="meta-val">SVM Classifier</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Features</div>
+            <div class="meta-val">GLCM Texture</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">ROI</div>
+            <div class="meta-val" id="roiStatus">—</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Status</div>
+            <div class="meta-val" style="color: var(--success);">Complete</div>
+          </div>
+        </div>
+        <div class="result-info" id="resultInfo"></div>
+      </div>
+    </div>
+
+    <!-- Tumor types reference -->
+    <div class="types-card">
+      <div class="types-title">Detectable Classifications</div>
+      <div class="types-grid">
+        <div class="type-chip type-glioma"><span class="chip-dot"></span>Glioma</div>
+        <div class="type-chip type-meningioma"><span class="chip-dot"></span>Meningioma</div>
+        <div class="type-chip type-pituitary"><span class="chip-dot"></span>Pituitary</div>
+        <div class="type-chip type-notumor"><span class="chip-dot"></span>No Tumor</div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      For research and educational use only. Not a substitute for clinical diagnosis by a licensed physician.
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput = document.getElementById('fileInput');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const previewImg = document.getElementById('previewImg');
+  const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+  const fileChip = document.getElementById('fileChip');
+  const fileName = document.getElementById('fileName');
+  const errorBar = document.getElementById('errorBar');
+  const errorMsg = document.getElementById('errorMsg');
+  const idleCard = document.getElementById('idleCard');
+  const loadingCard = document.getElementById('loadingCard');
+  const loadingStep = document.getElementById('loadingStep');
+  const resultCard = document.getElementById('resultCard');
+  const resultBanner = document.getElementById('resultBanner');
+  const resultIcon = document.getElementById('resultIcon');
+  const resultLabel = document.getElementById('resultLabel');
+  const resultValue = document.getElementById('resultValue');
+  const resultInfo = document.getElementById('resultInfo');
+  const roiStatus = document.getElementById('roiStatus');
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+
+  let selectedFile = null;
+
+  const loadingSteps = [
+    'Preprocessing image…',
+    'Extracting GLCM features…',
+    'Running SVM classifier…',
+    'Generating prediction…'
+  ];
+
+  uploadZone.addEventListener('click', () => fileInput.click());
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('active'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('active'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('active');
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+  function handleFile(file) {
+    if (!file.type.startsWith('image/')) { showError('Please select a valid image file (JPG, PNG, TIFF).'); return; }
+    selectedFile = file;
+    hideError();
+    previewImg.src = URL.createObjectURL(file);
+    previewImg.style.display = 'block';
+    uploadPlaceholder.style.display = 'none';
+    fileName.textContent = file.name;
+    fileChip.classList.add('show');
+    analyzeBtn.disabled = false;
+    resultCard.classList.remove('show');
+    idleCard.style.display = 'none';
+  }
+
+  analyzeBtn.addEventListener('click', async () => {
+    if (!selectedFile) return;
+    showLoading();
+
+    let stepIdx = 0;
+    const stepInterval = setInterval(() => {
+      stepIdx = (stepIdx + 1) % loadingSteps.length;
+      loadingStep.textContent = loadingSteps[stepIdx];
+    }, 900);
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+
+    try {
+      const res = await fetch('/predict', { method: 'POST', body: formData });
+      const data = await res.json();
+      clearInterval(stepInterval);
+      hideLoading();
+      if (data.error) { showError(data.error); idleCard.style.display = 'flex'; return; }
+      showResult(data);
+    } catch (err) {
+      clearInterval(stepInterval);
+      hideLoading();
+      showError('Connection failed. Please ensure the server is running.');
+      idleCard.style.display = 'flex';
+    }
+  });
+
+  function showLoading() {
+    idleCard.style.display = 'none';
+    resultCard.classList.remove('show');
+    loadingCard.classList.add('show');
+    analyzeBtn.disabled = true;
+    loadingStep.textContent = loadingSteps[0];
+  }
+
+  function hideLoading() {
+    loadingCard.classList.remove('show');
+    analyzeBtn.disabled = false;
+  }
+
+  function showResult(data) {
+    const pred = (data.prediction || '').toLowerCase().replace(' ', '_');
+    const configs = {
+      glioma: {
+        bg: '#fff0f0', iconBg: '#fee2e2', iconColor: '#dc2626',
+        label: 'Tumor Detected', textColor: '#991b1b',
+        info: 'Glioma originates in the glial cells. Immediate specialist consultation is recommended.',
+        infoBg: '#fff0f0', infoColor: '#9b1c1c',
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+      },
+      meningioma: {
+        bg: '#e6f9f5', iconBg: '#d1fae5', iconColor: '#059669',
+        label: 'Tumor Detected', textColor: '#065f46',
+        info: 'Meningioma arises from the meninges. Often slow-growing; consult a neurosurgeon for further evaluation.',
+        infoBg: '#e6f9f5', infoColor: '#065f46',
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+      },
+      pituitary: {
+        bg: '#fef9e7', iconBg: '#fef3c7', iconColor: '#d97706',
+        label: 'Tumor Detected', textColor: '#92400e',
+        info: 'Pituitary tumor detected near the pituitary gland. Endocrinology and neurology follow-up advised.',
+        infoBg: '#fef9e7', infoColor: '#92400e',
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+      },
+      notumor: {
+        bg: '#eef2ff', iconBg: '#e0e7ff', iconColor: '#4338ca',
+        label: 'No Tumor Detected', textColor: '#3730a3',
+        info: 'No tumor signatures identified in this scan. Routine follow-up as advised by your physician.',
+        infoBg: '#eef2ff', infoColor: '#3730a3',
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`
+      }
+    };
+    configs.no_tumor = configs.notumor;
+
+    const cfg = configs[pred] || {
+      bg: '#f4f5f7', iconBg: '#e5e7eb', iconColor: '#6b7280',
+      label: 'Result', textColor: '#374151',
+      info: 'Analysis complete.',
+      infoBg: '#f4f5f7', infoColor: '#374151',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+    };
+
+    resultBanner.style.background = cfg.bg;
+    resultIcon.style.background = cfg.iconBg;
+    resultIcon.style.color = cfg.iconColor;
+    resultIcon.innerHTML = cfg.icon;
+    resultLabel.style.color = cfg.textColor + 'aa';
+    resultLabel.textContent = cfg.label;
+    resultValue.style.color = cfg.textColor;
+    resultValue.textContent = data.prediction.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
+    roiStatus.textContent = data.roi_extracted ? 'Extracted' : 'Full frame';
+    resultInfo.style.background = cfg.infoBg;
+    resultInfo.style.color = cfg.infoColor;
+    resultInfo.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>${cfg.info}`;
+
+    resultCard.classList.add('show');
+  }
+
+  function showError(msg) { errorMsg.textContent = msg; errorBar.classList.add('show'); }
+  function hideError() { errorBar.classList.remove('show'); }
+
+  // Check model status on load
+  fetch('/model-status')
+    .then(r => r.json())
+    .then(d => {
+      if (d.loaded) {
+        statusDot.classList.add('live');
+        statusText.textContent = 'Model ready';
+      } else {
+        statusDot.classList.add('error');
+        statusText.textContent = 'Model not found';
+        analyzeBtn.disabled = true;
+      }
+    })
+    .catch(() => {
+      statusDot.classList.add('error');
+      statusText.textContent = 'Server offline';
+    });
+</script>
+</body>
+</html>
